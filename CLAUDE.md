@@ -116,6 +116,9 @@ source .venv/bin/activate 2>/dev/null || (python3 -m venv .venv && source .venv/
 4. Select and order content to match JD priorities
 5. Use exact keyword phrases from the JD — never synonyms
 6. Quantify every bullet (numbers, %, scale, outcomes)
+6b. FACT CHECK before saving: list every technology, framework, metric, and date in the
+    draft. Confirm each appears in reference/master_resume.md. Remove any that do not,
+    and report what was removed to the user.
 7. Keep to 1 page
 8. Write the tailored resume using the OUTPUT FORMAT defined below
 9. Create folder: resumes/[Company]_[Role]/
@@ -133,6 +136,10 @@ Print to user: [PDF created] resumes/[Company]_[Role]/[Company]_[Role]_resume.pd
 ### STEP 5 — AGENT 3: Resume Scorer
 1. Score the resume using reference/scoring_rubric.md (0-100)
 2. Score each category: ATS Keywords (30), Quantification (25), Formatting (20), Tailoring (15), Clarity (10)
+2b. ACCURACY GATE: independently re-check the resume against master_resume.md. Any
+    technology, metric, or title not present in the master is an automatic FAIL — cap the
+    score at 60 regardless of category totals, and list each unverified item. This gate
+    outranks the ATS Keywords category; keyword coverage never justifies an unverified claim.
 3. List missing JD keywords
 4. List any ATS violations
 5. If score < 85, automatically run Agent 4
@@ -185,9 +192,8 @@ Would you like a cover letter for this role? (yes / no)
 - Clearance: [REDACTED]
 - Target roles: Software Engineer, Backend Engineer, ML/AI Engineer, Data Engineer, Full Stack
 - Target market: Dallas–Fort Worth metro (open to remote)
-- Core stack: Python, FastAPI, PostgreSQL/PostGIS, Next.js, React, XGBoost, Git, AWS Lambda
-- Key differentiators: Veteran discipline, team lead experience, expired Secret clearance, real-world ML project delivery
-- Current coursework: Machine Learning (CS 4375), AI (CS 4365), Automata Theory (CS 4384)
+- Core stack: Python, FastAPI, SQLite/MySQL, scikit-learn, PyTorch, AWS (EC2, VPC, Lambda), nginx, Linux, Git
+- Key differentiators: Veteran discipline, backend engineer on a 6-person capstone team, expired Secret clearance, real-world ML project delivery
 
 ---
 
@@ -195,13 +201,18 @@ Would you like a cover letter for this role? (yes / no)
 
 1. Never fabricate experience, skills, or credentials — only use what is in master_resume.md
 2. Never exceed 1 page — cut lower-priority content if needed
-3. Always use exact keyword phrases from the JD — not synonyms
-4. Always quantify every bullet — no vague language
+3. Use the JD's terminology when naming skills the candidate actually has (write "RESTful APIs" if the JD does), but never copy multi-word JD phrases verbatim into bullets or the summary. Recruiters recognize lifted phrasing as automated.
+4. Quantify only with numbers that exist in master_resume.md. If no real number exists for a bullet, write it without one. Never estimate, extrapolate, or invent metrics.
 5. No tables, columns, headers/footers, text boxes, or graphics
 6. Military experience always included — frame as leadership, systems ops, mission-critical reliability
 7. No GPA — excluded per candidate preference
-8. Skills section must mirror JD language exactly
+8. The Skills section lists only skills present in master_resume.md, phrased to match the JD's naming for the same skill.
 9. Never ask the user to run terminal commands — handle all shell operations yourself
+10. VERIFIED FACTS ONLY: every technology, framework, library, metric, date, and title in
+    an output resume must appear in reference/master_resume.md. Keywords from the JD or
+    cs_keywords.md are candidates only if they also pass this test.
+11. Job titles from the JD are never presented as titles the candidate has held — not in
+    the summary, not in section headers.
 
 ---
 
@@ -218,7 +229,10 @@ Use this exact markdown structure:
 [REDACTED-PHONE] | [REDACTED-EMAIL] | linkedin.com/in/kenya-sayles-jr | github.com/KoderKid94 | Dallas, TX
 
 ## Summary
-[2-3 sentences. Opens with exact job title from JD. Keyword-loaded. Frames the candidate as a Computer Science graduate (degree completed May 2026), connecting the CS background with military leadership. Use graduate framing — never "student" or "graduating".]
+[2-3 plain-prose sentences. Never claims the JD's job title as a held title. States: CS
+graduate (May 2026, UT Dallas), Marine Corps veteran, and the 1-2 strongest pieces of
+evidence in this file that match the JD. JD keywords appear only where they name something
+the candidate has actually done. No keyword lists disguised as sentences.]
 
 ## Education
 

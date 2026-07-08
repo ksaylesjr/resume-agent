@@ -3,6 +3,10 @@
 # Agent 3 cross-references this when scoring.
 # UPDATE THIS FILE as you learn new technologies.
 
+> NOTE: This file is a NAMING reference only — it maps role types to the terminology
+> recruiters expect. A keyword may appear on a resume ONLY if the underlying skill or
+> experience exists in reference/master_resume.md. This file never adds skills.
+
 ---
 
 ## PROGRAMMING LANGUAGES
@@ -14,7 +18,7 @@ Python, JavaScript, TypeScript, Java, C, C++, C#, Go, Rust, Swift, Kotlin, Ruby,
 FastAPI, Django, Flask, Express.js, Spring Boot, Node.js, NestJS, Ruby on Rails, ASP.NET
 
 ### Frontend
-React, Next.js, Vue.js, Angular, Svelte, Tailwind CSS, Redux, GraphQL
+React, Vue.js, Angular, Svelte, Tailwind CSS, Redux, GraphQL
 
 ### ML/Data Science
 scikit-learn, XGBoost, TensorFlow, PyTorch, Keras, pandas, NumPy, SciPy, Matplotlib, Seaborn, Hugging Face, LangChain, OpenCV
@@ -63,7 +67,7 @@ server-side development, REST APIs, database design, PostgreSQL, query optimizat
 machine learning, feature engineering, model training, scikit-learn, XGBoost, Python, pandas, NumPy, data pipeline, ETL, cross-validation, model evaluation, deployment, MLOps, Jupyter
 
 ### For "Full Stack Engineer" JDs
-React, Next.js, TypeScript, REST APIs, PostgreSQL, responsive design, component architecture, state management, API integration, Git, CI/CD
+React, TypeScript, REST APIs, PostgreSQL, responsive design, component architecture, state management, API integration, Git, CI/CD
 
 ### For "Data Engineer" JDs
 data pipeline, ETL, PostgreSQL, SQL, Apache Spark, Airflow, data modeling, data warehousing, dbt, cloud storage, batch processing, streaming
