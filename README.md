@@ -149,7 +149,7 @@ resume-agent/
 **First-time setup:**
 
 ```bash
-git clone git@github.com:KoderKid94/resume-agent.git
+git clone git@github.com:ksaylesjr/resume-agent.git
 cd resume-agent
 # Fill out reference/master_resume.md with your complete career/project inventory
 code .
@@ -227,6 +227,6 @@ Review the PDF, edit if needed (the Markdown source is always regenerable), and 
 
 **Kenya Sayles Jr.** — BS Computer Science, University of Texas at Dallas (May 2026) · U.S. Marine Corps veteran
 
-- GitHub: [KoderKid94](https://github.com/KoderKid94)
+- GitHub: [ksaylesjr](https://github.com/ksaylesjr)
 - LinkedIn: [kenya-sayles-jr](https://www.linkedin.com/in/kenya-sayles-jr)
 - Email: [REDACTED-EMAIL]

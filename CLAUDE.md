@@ -226,7 +226,7 @@ skills list goes last — it is a low-trust signal, and ATS parses keywords rega
 Use this exact markdown structure:
 
 # Kenya Sayles Jr.
-[REDACTED-PHONE] | [REDACTED-EMAIL] | linkedin.com/in/kenya-sayles-jr | github.com/KoderKid94 | Dallas, TX
+[REDACTED-PHONE] | [REDACTED-EMAIL] | linkedin.com/in/kenya-sayles-jr | github.com/ksaylesjr | Dallas, TX
 
 ## Summary
 [2-3 plain-prose sentences. Never claims the JD's job title as a held title. States: CS
@@ -294,4 +294,4 @@ These work at any time:
 
 | Date | Company | Role | Score | Version | Notes |
 |------|---------|------|-------|---------|-------|
-|      |         |      |       |         |       |
+| 2026-07-27 | Boeing | Entry-Level Software Engineer – Developer (P-8A AAS) | 88 (B+) | v1 | Java + software dev requirements met. CRITICAL GAP: requires active Secret clearance (active within 24mo); candidate's lapsed ~2022 — confirm reinstatement-eligible accepted. OpenGL not held. No cover letter. |
