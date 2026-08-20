@@ -18,6 +18,11 @@ iteration_log.md
 jobs/
 resumes/
 
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
 # Editor / OS cruft
 .vscode/
 .idea/

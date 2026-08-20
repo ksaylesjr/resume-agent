@@ -204,12 +204,38 @@ Review the PDF, edit if needed (the Markdown source is always regenerable), and 
 
 ---
 
+## Tests
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest                      # 42 tests
+.venv/bin/python -m pytest --cov=scripts        # with coverage (93%)
+```
+
+The suite covers the converter, which is the only part of the pipeline that is
+deterministic enough to test — the agent stages are prompt-driven:
+
+| File | What it pins down |
+|---|---|
+| `test_parser.py` | Section parsing and the content-trim priority weights |
+| `test_markup.py` | Markdown to ReportLab inline markup |
+| `test_naming.py` | Output filename derived from the resume H1 |
+| `test_one_page_guarantee.py` | The one-page promise, including a deliberately overlong resume |
+| `test_cli.py` | End-to-end runs, folder hygiene, stale-PDF cleanup |
+
+The most valuable test is `test_absurdly_long_resume_still_renders_one_page` — it
+feeds in 10 projects and 60 bullets and asserts the output is still one page. That
+is the tool's core guarantee, so it deserves to fail loudly if it ever breaks.
+
+---
+
 ## Tech Stack
 
 - **Orchestration:** Claude Code + `CLAUDE.md` as the agent controller
 - **Runtime:** Python 3.10+ in an auto-managed venv
 - **PDF generation:** ReportLab (flowables, paragraph styles, custom scale tables)
 - **PDF verification:** pypdf (page-count read loop)
+- **Testing:** pytest + pytest-cov (42 tests, 93% statement coverage)
 - **Editor integration:** VS Code + Claude Code extension
 - **Version control:** Git (SSH authentication)
 

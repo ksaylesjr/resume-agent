@@ -1,0 +1,7 @@
+# Test dependencies. Install with:
+#   .venv/bin/pip install -r requirements-dev.txt
+# Run the suite with:
+#   .venv/bin/python -m pytest tests/ --cov=scripts
+-r requirements.txt
+pytest>=8.0.0
+pytest-cov>=5.0.0

@@ -336,6 +336,26 @@ def build_pdf(sections, output_path):
     return scale[0], log
 
 
+# ── Output naming ─────────────────────────────────────────────────────────────
+
+def pdf_stem_from(sections, fallback_stem, explicit=None):
+    """
+    Decide the PDF filename stem.
+
+    The PDF is named after the candidate (the H1 line) rather than the job slug, so
+    the file a recruiter receives carries the name, and re-runs overwrite it instead
+    of leaving a second, hand-renamed PDF behind. An explicit name always wins.
+    """
+    if explicit:
+        return explicit.removesuffix('.pdf')
+
+    name_sec = next((s for s in sections if s['type'] == 'name'), None)
+    stem = name_sec['text'].strip() if name_sec else fallback_stem
+    stem = re.sub(r'[/\\:]', '-', stem)
+    # A name ending in a period ("... Jr.") must not yield "... Jr..pdf"
+    return stem.rstrip('. ')
+
+
 # ── Entry point ───────────────────────────────────────────────────────────────
 
 def main():
@@ -353,18 +373,8 @@ def main():
 
     sections = parse_md(input_path.read_text(encoding='utf-8'))
 
-    # PDF is named after the candidate (the H1 line), not the job slug, so the file
-    # a recruiter receives carries the name. Re-runs overwrite the same file instead
-    # of leaving a second, hand-renamed PDF behind. Explicit name wins if given.
-    if len(sys.argv) > 3:
-        pdf_stem = sys.argv[3].removesuffix('.pdf')
-    else:
-        name_sec = next((s for s in sections if s['type'] == 'name'), None)
-        pdf_stem = name_sec['text'].strip() if name_sec else input_path.stem
-        pdf_stem = re.sub(r'[/\\:]', '-', pdf_stem)
-        # A name ending in a period ("... Jr.") must not yield "... Jr..pdf"
-        pdf_stem = pdf_stem.rstrip('. ')
-
+    explicit          = sys.argv[3] if len(sys.argv) > 3 else None
+    pdf_stem          = pdf_stem_from(sections, input_path.stem, explicit)
     pdf_path          = output_folder / f"{pdf_stem}.pdf"
     font_pt, trim_log = build_pdf(sections, pdf_path)
 
