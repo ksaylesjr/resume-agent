@@ -136,7 +136,7 @@ resume-agent/
 └── resumes/                           # Auto-populated per application
     └── [Company]_[Role]/
         ├── [Company]_[Role]_resume.md        # Tailored markdown source
-        ├── [Company]_[Role]_resume.pdf       # Submission-ready PDF
+        ├── [Candidate Name].pdf             # Submission-ready PDF (named from the resume H1)
         └── [Company]_[Role]_coverletter.md   # Optional cover letter
 ```
 
@@ -229,4 +229,3 @@ Review the PDF, edit if needed (the Markdown source is always regenerable), and 
 
 - GitHub: [ksaylesjr](https://github.com/ksaylesjr)
 - LinkedIn: [kenya-sayles-jr](https://www.linkedin.com/in/kenya-sayles-jr)
-- Email: [REDACTED-EMAIL]

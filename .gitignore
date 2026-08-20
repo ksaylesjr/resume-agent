@@ -7,8 +7,14 @@ venv/
 *.egg-info/
 
 # Sensitive personal data — never commit
+#
+# These are whole-file exclusions. They are NOT the whole rule: personal data must also
+# stay OUT of tracked files (CLAUDE.md, README.md, scripts/). Contact details, service
+# record, and clearance status belong only in master_resume.md, which lives here and is
+# never committed. Tracked files use placeholders and read the real values at runtime.
 reference/master_resume.md
 application_tracker.md
+iteration_log.md
 jobs/
 resumes/
 

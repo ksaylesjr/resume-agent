@@ -8,7 +8,7 @@ Resume Agent is a Claude Code–driven pipeline that turns one master resume int
 
 **Architecture — a five-agent pipeline orchestrated by this file:**
 
-1. **Agent 1 — JD Analyst** → extracts skills, keywords, responsibilities, and gaps; saves `jobs/[Company]_[Role].md`
+1. **Agent 1 — JD Analyst** → extracts skills, keywords, responsibilities, and gaps; saves `jobs/[Company]_[Role].md`. Before writing, a blocking **duplicate check** stops the pipeline if a resume already exists for this company and role.
 2. **Agent 2 — Resume Tailor** → selects and reorders master-resume content to match JD priorities
 3. **PDF Conversion** (`scripts/md_to_pdf.py`) → renders with ReportLab, verifies one page with pypdf, trims lowest-priority content until it fits
 4. **Agent 3 — Resume Scorer** → grades on the rubric, flags missing keywords and ATS violations
@@ -74,7 +74,8 @@ resume-agent/
 └── resumes/
     └── [Company]_[Role]/
         ├── [Company]_[Role]_resume.md    ← Editable markdown source
-        ├── [Company]_[Role]_resume.pdf   ← Submit this
+        ├── [Candidate Name].pdf          ← Submit this (named from the resume H1,
+        │                                     not the job — recruiters see the name)
         └── [Company]_[Role]_coverletter.md  ← Cover letter (if requested)
 ```
 
@@ -96,6 +97,9 @@ The user will give you a job posting in one of these ways — recognize all of t
 
 When a job posting is received, execute all of the following without asking for permission or confirmation at each step. Report progress as you go so the user knows what's happening.
 
+**One exception: STEP 2b (duplicate application check) is blocking.** If a resume already
+exists for this company and role, stop and ask before writing anything.
+
 ### STEP 1 — Environment Check (silent)
 ```bash
 source .venv/bin/activate 2>/dev/null || (python3 -m venv .venv && source .venv/bin/activate && pip install -q -r requirements.txt)
@@ -106,8 +110,57 @@ source .venv/bin/activate 2>/dev/null || (python3 -m venv .venv && source .venv/
 2. Identify all ATS keywords — capture exact phrases as written in the JD
 3. Flag any qualification gaps (things the candidate does not have)
 4. Derive a clean file slug: [Company]_[Role] (e.g. IBM_SoftwareDeveloper)
-5. Save analysis to jobs/[Company]_[Role].md
-6. Print to user: [Agent 1 complete] Analyzed: [Job Title] at [Company]
+5. **Run STEP 2b now — before writing any file.**
+6. Save analysis to jobs/[Company]_[Role].md
+7. Print to user: [Agent 1 complete] Analyzed: [Job Title] at [Company]
+
+### STEP 2b — DUPLICATE APPLICATION CHECK (BLOCKING)
+
+This is the ONE step in the pipeline that stops and waits for the user. Everywhere else
+runs without asking; here, do not proceed until the user answers. Run it after the slug is
+derived and BEFORE creating any file or folder — the point is to catch the duplicate
+before work is written to disk, not after.
+
+```bash
+ls -d "jobs/[Company]_[Role].md" "resumes/[Company]_[Role]" 2>/dev/null   # exact match
+ls -d jobs/[Company]_*.md resumes/[Company]_*/ 2>/dev/null                # same company, any role
+```
+
+Also scan the ITERATION LOG at the bottom of this file for the company name.
+
+**Outcome A — exact match (same company AND same role).** STOP. Write nothing. Report:
+  - the folder's creation and last-modified dates (`stat -f '%SB / %Sm' -t '%Y-%m-%d'`)
+  - the score, date, and notes from the ITERATION LOG, if the run was logged
+  - the existing PDF and .md paths
+  - whether this posting looks like the same req or a different posting of it
+    (compare location, req number, and posting date — a re-post at a new location is
+    still the same application for apply-cap purposes)
+
+Then ask, and WAIT:
+
+```
+⚠ ALREADY APPLIED — resume exists for [Role] at [Company]
+
+  Created:  [date]        Last updated: [date]
+  Score:    [XX]/100 ([Grade]) — from iteration log
+  PDF:      resumes/[Company]_[Role]/[Candidate Name].pdf
+
+How do you want to proceed?
+  1. New version in a NEW folder — [Company]_[Role]_v2 (keeps the old one intact)
+  2. Update the EXISTING folder in place (overwrites the current resume and PDF)
+  3. Stop — do not apply to this posting again
+```
+
+  - Option 1 → use the `_v2` slug (`_v3` if `_v2` exists) for both the job file and the
+    resume folder. Never overwrite an existing folder when the user picks this.
+  - Option 2 → reuse the existing slug and overwrite. Say plainly what is being replaced.
+  - Option 3 → stop the pipeline. Write nothing. Do not run Agents 2–5.
+
+**Outcome B — same company, different role.** Do not stop. Note it inline and continue:
+`Note: you have already applied to [N] role(s) at [Company] — [list]`. Flag it explicitly
+if that company caps applications (e.g. Salesforce allows max 3 roles per 12 months).
+
+**Outcome C — no match.** Proceed silently. Do not mention the check.
 
 ### STEP 3 — AGENT 2: Resume Tailor
 1. Read reference/master_resume.md — this is the ONLY source of experience/skills. Never invent anything.
@@ -116,9 +169,28 @@ source .venv/bin/activate 2>/dev/null || (python3 -m venv .venv && source .venv/
 4. Select and order content to match JD priorities
 5. Use exact keyword phrases from the JD — never synonyms
 6. Quantify every bullet (numbers, %, scale, outcomes)
-6b. FACT CHECK before saving: list every technology, framework, metric, and date in the
-    draft. Confirm each appears in reference/master_resume.md. Remove any that do not,
-    and report what was removed to the user.
+6b. FACT CHECK before saving — TWO passes, both required:
+
+    **Pass 1 — items.** List every technology, framework, metric, and date in the draft.
+    Confirm each appears in reference/master_resume.md. Remove any that do not.
+
+    **Pass 2 — attributions.** Item-level checking cannot catch a false *claim* built from
+    true *items*. For every sentence asserting that something was done somewhere — X used
+    at Y, X built during Y, X learned from Y — confirm the master ties X to that specific
+    Y, not merely that X and Y both appear somewhere in the file. Check especially:
+      - languages/tools credited to a project, job, or team → is that tool in THAT entry's
+        stack line in the master?
+      - a metric credited to a project → does that number appear under THAT project?
+      - a role or responsibility credited to an entry → is it stated in THAT entry?
+    Rewrite any claim the master does not support at the level of the specific pairing.
+
+    Report to the user what each pass removed or rewrote.
+
+    > Why this exists: a resume generated 2026-08-03 claimed "hands-on experience in Java,
+    > Python, JavaScript, and SQL from a 6-person capstone engineering team." Every item
+    > passed Pass 1 — all four languages and the team are in the master — but the master
+    > lists that capstone's stack as Python/FastAPI/SQLite/HTML-CSS. Java and JavaScript
+    > were never part of it. Pass 2 is what catches this class of error.
 7. Keep to 1 page
 8. Write the tailored resume using the OUTPUT FORMAT defined below
 9. Create folder: resumes/[Company]_[Role]/
@@ -131,15 +203,21 @@ Run this bash command:
 .venv/bin/python scripts/md_to_pdf.py resumes/[Company]_[Role]/[Company]_[Role]_resume.md resumes/[Company]_[Role]/
 
 Confirm both files exist. If PDF conversion fails, report the error and show the .md path so the user can still access the resume.
-Print to user: [PDF created] resumes/[Company]_[Role]/[Company]_[Role]_resume.pdf
+The converter names the PDF from the resume's H1 (the candidate name), so the folder
+holds exactly two files: the .md source and "[Candidate Name].pdf". Re-running overwrites
+that PDF rather than leaving a second copy behind — never hand-rename the output.
+Print to user: [PDF created] resumes/[Company]_[Role]/[Candidate Name].pdf
 
 ### STEP 5 — AGENT 3: Resume Scorer
 1. Score the resume using reference/scoring_rubric.md (0-100)
 2. Score each category: ATS Keywords (30), Quantification (25), Formatting (20), Tailoring (15), Clarity (10)
-2b. ACCURACY GATE: independently re-check the resume against master_resume.md. Any
-    technology, metric, or title not present in the master is an automatic FAIL — cap the
-    score at 60 regardless of category totals, and list each unverified item. This gate
-    outranks the ATS Keywords category; keyword coverage never justifies an unverified claim.
+2b. ACCURACY GATE: independently re-check the resume against master_resume.md — run BOTH
+    passes from Step 3.6b, items and attributions. Any technology, metric, or title not
+    present in the master, AND any claim that credits a real item to the wrong project,
+    team, or role, is an automatic FAIL — cap the score at 60 regardless of category
+    totals, and list each unverified item or mis-attribution. This gate outranks the ATS
+    Keywords category; keyword coverage never justifies an unverified claim.
+    Run this gate independently — do not assume Step 3's fact check caught everything.
 3. List missing JD keywords
 4. List any ATS violations
 5. If score < 85, automatically run Agent 4
@@ -161,7 +239,7 @@ RESUME READY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Job:     [Job Title] — [Company]
 Score:   [XX]/100 ([Grade])
-PDF:     resumes/[Company]_[Role]/[Company]_[Role]_resume.pdf
+PDF:     resumes/[Company]_[Role]/[Candidate Name].pdf
 Source:  resumes/[Company]_[Role]/[Company]_[Role]_resume.md
 
 Gaps flagged:
@@ -184,16 +262,17 @@ Would you like a cover letter for this role? (yes / no)
 
 ## CANDIDATE CONTEXT
 
-- Name: Kenya Sayles Jr.
-- Status: Computer Science graduate (degree completed May 2026). Use graduate framing in all output — never "student", "graduating", or "expected May 2026".
-- Degree: BS Computer Science, May 2026 — University of Texas at Dallas
-- Previous degree: AS Computer Science, Dallas College (2022–2024)
-- Background: U.S. Marine Corps Military Police Officer, [REDACTED] (July 2018 – July 2022, [REDACTED]) — Honorable Discharge
-- Clearance: [REDACTED]
+**Identity, contact details, service record, and clearance status live in
+`reference/master_resume.md` (gitignored) — never in this file.** This file is tracked in a
+public repo. Read the master at the start of every pipeline run for the specifics.
+
+What belongs here is *framing strategy*, not personal data:
+
+- Status: Computer Science graduate. Use graduate framing in all output — never "student", "graduating", or "expected [date]".
 - Target roles: Software Engineer, Backend Engineer, ML/AI Engineer, Data Engineer, Full Stack
 - Target market: Dallas–Fort Worth metro (open to remote)
 - Core stack: Python, FastAPI, SQLite/MySQL, scikit-learn, PyTorch, AWS (EC2, VPC, Lambda), nginx, Linux, Git
-- Key differentiators: Veteran discipline, backend engineer on a 6-person capstone team, expired Secret clearance, real-world ML project delivery
+- Key differentiators: military service framed as leadership and systems reliability, backend engineer on a 6-person capstone team, security clearance history, real-world ML project delivery — pull the specifics from the master.
 
 ---
 
@@ -213,6 +292,12 @@ Would you like a cover letter for this role? (yes / no)
     cs_keywords.md are candidates only if they also pass this test.
 11. Job titles from the JD are never presented as titles the candidate has held — not in
     the summary, not in section headers.
+12. NEVER write personal data into a tracked file. This repo is public. Phone numbers,
+    email addresses, street/city detail, service record (MOS, unit, duty station), clearance
+    status, and application history belong ONLY in the gitignored files:
+    `reference/master_resume.md`, `iteration_log.md`, `application_tracker.md`, `jobs/`,
+    `resumes/`. Tracked files (CLAUDE.md, README.md, scripts/) use placeholders and read the
+    real values at runtime. Before committing, grep the diff for contact details.
 
 ---
 
@@ -225,8 +310,10 @@ skills list goes last — it is a low-trust signal, and ATS parses keywords rega
 
 Use this exact markdown structure:
 
-# Kenya Sayles Jr.
-[REDACTED-PHONE] | [REDACTED-EMAIL] | linkedin.com/in/kenya-sayles-jr | github.com/ksaylesjr | Dallas, TX
+# [Full name — copy verbatim from PERSONAL INFO in reference/master_resume.md]
+[Phone] | [Email] | [LinkedIn] | [GitHub] | [City, State]
+> Build this header from `reference/master_resume.md` → PERSONAL INFO, joined with " | ".
+> Contact details are deliberately NOT written here — this file is tracked in a public repo.
 
 ## Summary
 [2-3 plain-prose sentences. Never claims the JD's job title as a held title. States: CS
@@ -259,8 +346,8 @@ Relevant Coursework: [only courses that match JD requirements]
 
 ## Experience
 
-### United States Marine Corps — Military Police Officer ([REDACTED])
-**Active Duty** | July 2018 – July 2022 | [REDACTED]
+### [Branch / employer — copy the entry verbatim from the master]
+**[Status]** | [Start – End] | [Location]
 - [Bullet tailored to JD — quantified, framed in tech/leadership terms]
 - [Bullet tailored to JD — quantified]
 - [Bullet tailored to JD — quantified]
@@ -292,6 +379,5 @@ These work at any time:
 
 ## ITERATION LOG
 
-| Date | Company | Role | Score | Version | Notes |
-|------|---------|------|-------|---------|-------|
-| 2026-07-27 | Boeing | Entry-Level Software Engineer – Developer (P-8A AAS) | 88 (B+) | v1 | Java + software dev requirements met. CRITICAL GAP: requires active Secret clearance (active within 24mo); candidate's lapsed ~2022 — confirm reinstatement-eligible accepted. OpenGL not held. No cover letter. |
+Kept in `iteration_log.md` (gitignored) — application history is personal data and does not
+belong in a tracked file. Read and append to it there; STEP 2b's duplicate check scans it.

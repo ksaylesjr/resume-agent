@@ -340,7 +340,7 @@ def build_pdf(sections, output_path):
 
 def main():
     if len(sys.argv) < 3:
-        print("Usage: python scripts/md_to_pdf.py <input.md> <output_folder>")
+        print("Usage: python scripts/md_to_pdf.py <input.md> <output_folder> [pdf_name]")
         sys.exit(1)
 
     input_path    = Path(sys.argv[1])
@@ -351,9 +351,29 @@ def main():
         print(f"Error: {input_path} not found")
         sys.exit(1)
 
-    sections          = parse_md(input_path.read_text(encoding='utf-8'))
-    pdf_path          = output_folder / f"{input_path.stem}.pdf"
+    sections = parse_md(input_path.read_text(encoding='utf-8'))
+
+    # PDF is named after the candidate (the H1 line), not the job slug, so the file
+    # a recruiter receives carries the name. Re-runs overwrite the same file instead
+    # of leaving a second, hand-renamed PDF behind. Explicit name wins if given.
+    if len(sys.argv) > 3:
+        pdf_stem = sys.argv[3].removesuffix('.pdf')
+    else:
+        name_sec = next((s for s in sections if s['type'] == 'name'), None)
+        pdf_stem = name_sec['text'].strip() if name_sec else input_path.stem
+        pdf_stem = re.sub(r'[/\\:]', '-', pdf_stem)
+        # A name ending in a period ("... Jr.") must not yield "... Jr..pdf"
+        pdf_stem = pdf_stem.rstrip('. ')
+
+    pdf_path          = output_folder / f"{pdf_stem}.pdf"
     font_pt, trim_log = build_pdf(sections, pdf_path)
+
+    # Remove a stale slug-named PDF from before this convention, so each folder
+    # holds exactly one PDF alongside its markdown source.
+    legacy = output_folder / f"{input_path.stem}.pdf"
+    if legacy.exists() and legacy.resolve() != pdf_path.resolve():
+        legacy.unlink()
+        print(f"  Removed superseded PDF: {legacy.name}")
 
     # Verify
     final_pages = len(PdfReader(str(pdf_path)).pages)
