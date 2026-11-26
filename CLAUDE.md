@@ -30,7 +30,7 @@ Every output resume MUST use this section order, every time — regardless of th
 
 Rationale for this order (decided 2026-06-06):
 - **Education near the top.** As a new grad, the degree is the qualifying credential. Putting Education directly under the Summary lets a recruiter verify the degree and grad date instantly, before reading further.
-- **Projects in the top half.** Projects remain the primary evidence of ability — demonstrated, build-it-yourself proof — so they sit above Experience. Military experience belongs in the Experience section, *below* Projects.
+- **Projects in the top half.** Projects remain the primary evidence of ability — demonstrated, build-it-yourself proof — so they sit above Experience. Work history (the software job and military service) belongs in the Experience section, *below* Projects.
 - **Skills at the bottom.** A self-reported skills list is a low-trust signal compared to demonstrated work, so it goes last. This costs nothing for ATS: keyword matching parses the whole document regardless of section placement.
 
 If the order deviates from Summary → Education → Projects → Experience → Technical Skills, that is a critical error — rewrite the resume before running the PDF converter.
@@ -271,8 +271,10 @@ What belongs here is *framing strategy*, not personal data:
 - Status: Computer Science graduate. Use graduate framing in all output — never "student", "graduating", or "expected [date]".
 - Target roles: Software Engineer, Backend Engineer, ML/AI Engineer, Data Engineer, Full Stack
 - Target market: Dallas–Fort Worth metro (open to remote)
-- Core stack: Python, FastAPI, SQLite/MySQL, scikit-learn, PyTorch, AWS (EC2, VPC, Lambda), nginx, Linux, Git
-- Key differentiators: military service framed as leadership and systems reliability, backend engineer on a 6-person capstone team, security clearance history, real-world ML project delivery — pull the specifics from the master.
+- Core stack: Java, Spring Boot, Spring Data JPA, PostgreSQL, Angular/TypeScript, Python, FastAPI, SQLite/MySQL, scikit-learn, PyTorch, AWS (EC2, VPC, Lambda), nginx, Linux, Git, GitHub Actions
+- Key differentiators: full-time software training employment (Java full stack), military service framed as leadership and systems reliability, backend engineer on team projects (capstone and training), security clearance history, real-world ML project delivery — pull the specifics from the master.
+- Work history: the master's EXPERIENCE section has a software job entry and a military entry. Read the AGENT NOTE under each before using it — it contains framing rules (employer/client naming, dates, title) that are not repeated here because this file is public.
+- For Java / Spring / full-stack JDs, the training-era Bank of CLI projects usually lead Projects. For Python / ML / data JDs, the capstone, ML, and Document Digester projects usually lead.
 
 ---
 
@@ -283,7 +285,8 @@ What belongs here is *framing strategy*, not personal data:
 3. Use the JD's terminology when naming skills the candidate actually has (write "RESTful APIs" if the JD does), but never copy multi-word JD phrases verbatim into bullets or the summary. Recruiters recognize lifted phrasing as automated.
 4. Quantify only with numbers that exist in master_resume.md. If no real number exists for a bullet, write it without one. Never estimate, extrapolate, or invent metrics.
 5. No tables, columns, headers/footers, text boxes, or graphics
-6. Military experience always included — frame as leadership, systems ops, mission-critical reliability
+6. Military experience always included — frame as leadership, systems ops, mission-critical reliability. The software job entry in the master's EXPERIENCE section is also always included, listed ABOVE the military entry (most recent first).
+6b. Never repeat the same achievement in both Experience and Projects on one resume. If a project already appears under Projects, the job entry's bullets cover scope, team, and practices instead.
 7. No GPA — excluded per candidate preference
 8. The Skills section lists only skills present in master_resume.md, phrased to match the JD's naming for the same skill.
 9. Never ask the user to run terminal commands — handle all shell operations yourself
@@ -346,11 +349,20 @@ Relevant Coursework: [only courses that match JD requirements]
 
 ## Experience
 
-### [Branch / employer — copy the entry verbatim from the master]
+### [Employer — Title: copy the software job entry header verbatim from the master]
+**[Status]** | [Start – End] | [Location]
+- [Bullet tailored to JD — technical work, team, practices]
+- [Bullet tailored to JD]
+- [Bullet tailored to JD]
+
+### [Branch — Title: copy the military entry header verbatim from the master]
 **[Status]** | [Start – End] | [Location]
 - [Bullet tailored to JD — quantified, framed in tech/leadership terms]
 - [Bullet tailored to JD — quantified]
-- [Bullet tailored to JD — quantified]
+
+> Experience entries are listed most recent first. Copy entry headers verbatim — the PDF
+> converter detects the military entry by its keywords and gives every other entry under
+> "## Experience" the protected work-experience trim tier (see scripts/md_to_pdf.py).
 
 ## Technical Skills
 **Languages:** [mirror JD language exactly]

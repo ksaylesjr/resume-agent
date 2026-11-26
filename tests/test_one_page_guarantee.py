@@ -49,6 +49,14 @@ def test_trimming_protects_education(overlong_resume):
     assert any(s['group'].startswith('edu_') for s in kept)
 
 
+def test_trimming_keeps_the_work_experience_entry(overlong_resume):
+    """The job entry survives even when nine projects' worth of content is cut."""
+    sections = parse_md(overlong_resume)
+    kept, _ = trim_to_one_page(sections, SCALES[0])
+    headers = [s for s in kept if s['group'] == 'work_1' and s['type'] == 'entry_header']
+    assert headers, "work experience header must never be trimmed"
+
+
 def test_header_survives_the_worst_case(overlong_resume, tmp_path):
     """Name and contact details must never be trimmed away."""
     sections = parse_md(overlong_resume)

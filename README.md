@@ -27,7 +27,7 @@ Applying to software roles as a new grad means volume. Each application wants a 
 I wanted a system that:
 
 - Treats my **master resume as the single source of truth** and never fabricates experience
-- Prioritizes **projects over work experience** (I'm a CS grad with no CS work history yet — inverting the default resume order is a deliberate choice)
+- Prioritizes **projects over work experience** (as a new CS grad, my strongest evidence is what I've built — inverting the default resume order is a deliberate choice)
 - Produces **real PDFs at a guaranteed one-page length** so I can submit immediately
 - Grades its own output and **iterates automatically** when the score is weak
 - Runs locally in my editor so I can review, override, and re-run in seconds
@@ -192,7 +192,7 @@ Review the PDF, edit if needed (the Markdown source is always regenerable), and 
 
 ## Design Decisions Worth Calling Out
 
-**Section order: Summary → Education → Projects → Experience → Technical Skills.** Standard resume advice puts Experience first and Skills near the top. That advice was written for people with relevant work history. As a new grad, the qualifying credential is the degree — so Education sits directly under the Summary, where a recruiter can verify the degree and grad date in one glance. Projects stay in the top half because they're the strongest evidence of ability — a capstone, a TCP multiplayer game, and an AI search-algorithms project that scored 104/100 — and they outrank Experience (where the military background lives). The skills list moves to the bottom: a self-reported list is a low-trust signal next to demonstrated work, and it costs nothing to deprioritize because ATS parses keywords regardless of where they appear. The pipeline enforces this order regardless of what a generic best-practice guide says. *(Order decision: 2026-06-06; superseded the earlier Summary → Technical Skills → Projects → Experience → Education layout.)*
+**Section order: Summary → Education → Projects → Experience → Technical Skills.** Standard resume advice puts Experience first and Skills near the top. That advice was written for people with relevant work history. As a new grad, the qualifying credential is the degree — so Education sits directly under the Summary, where a recruiter can verify the degree and grad date in one glance. Projects stay in the top half because they're the strongest evidence of ability — a capstone, a TCP multiplayer game, and an AI search-algorithms project that scored 104/100 — and they outrank Experience (where my software training job and military background live). The skills list moves to the bottom: a self-reported list is a low-trust signal next to demonstrated work, and it costs nothing to deprioritize because ATS parses keywords regardless of where they appear. The pipeline enforces this order regardless of what a generic best-practice guide says. *(Order decision: 2026-06-06; superseded the earlier Summary → Technical Skills → Projects → Experience → Education layout.)*
 
 **Exact-phrase keyword matching, not synonyms.** ATS systems do literal matching on most criteria. If the JD says "RESTful APIs," the resume says "RESTful APIs" — not "REST services" or "HTTP APIs." Agent 2 preserves the JD's exact wording and lets the candidate's actual work speak for itself underneath.
 
@@ -208,7 +208,7 @@ Review the PDF, edit if needed (the Markdown source is always regenerable), and 
 
 ```bash
 .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m pytest                      # 42 tests
+.venv/bin/python -m pytest                      # 47 tests
 .venv/bin/python -m pytest --cov=scripts        # with coverage (93%)
 ```
 
@@ -217,7 +217,7 @@ deterministic enough to test — the agent stages are prompt-driven:
 
 | File | What it pins down |
 |---|---|
-| `test_parser.py` | Section parsing and the content-trim priority weights |
+| `test_parser.py` | Section parsing and the content-trim priority weights, including the work-experience tier |
 | `test_markup.py` | Markdown to ReportLab inline markup |
 | `test_naming.py` | Output filename derived from the resume H1 |
 | `test_one_page_guarantee.py` | The one-page promise, including a deliberately overlong resume |
@@ -235,7 +235,7 @@ is the tool's core guarantee, so it deserves to fail loudly if it ever breaks.
 - **Runtime:** Python 3.10+ in an auto-managed venv
 - **PDF generation:** ReportLab (flowables, paragraph styles, custom scale tables)
 - **PDF verification:** pypdf (page-count read loop)
-- **Testing:** pytest + pytest-cov (42 tests, 93% statement coverage)
+- **Testing:** pytest + pytest-cov (47 tests, 93% statement coverage)
 - **Editor integration:** VS Code + Claude Code extension
 - **Version control:** Git (SSH authentication)
 

@@ -17,8 +17,10 @@ Weights (higher = more protected, removed last):
    7 = project 1 bullets                       — protected
    6 = education entries, project 2 hdr/meta   — education is the qualifying
                                                  credential; entries never removed
+   6 = work experience hdr/meta (non-military) — entries never removed
    5 = project 2 bullets                       — protected
-   4 = project 3 hdr/meta, military hdr/meta   — entries never removed
+   4 = project 3 hdr/meta, military hdr/meta,  — entries never removed
+       work experience bullets (non-military)  — trimmed after project 3/military bullets
    3 = project 3 bullets, military bullets     — trimmed after low-trust content
    2 = skills lines, coursework, summary body  — trimmed first
    1 = project 4+ headers (entire block)       — removed after bullets exhausted
@@ -31,6 +33,11 @@ section order. Priorities reflect the 2026-06-06 ordering decision:
     top, never removed.
   - Projects are the primary evidence of ability -> they outrank military
     experience, which is always included but trimmed before project 1/2 content.
+  - Non-military entries under "## Experience" (e.g. a software engineering
+    job) are work experience, NOT projects. They get their own tier: the entry is
+    never removed, and its bullets are trimmed after project 3 and military
+    bullets but before project 2 bullets. Without this, any ### entry after the
+    projects was counted as "project 4+" and deleted first.
   - A self-reported skills list is a low-trust signal (and ATS parses keywords
     regardless of placement) -> skills lines are trimmed first.
 """
@@ -69,9 +76,12 @@ def parse_md(md_text):
     header_done  = False
     project_idx  = 0
     in_military  = False
+    in_work      = False   # inside a non-military entry under ## Experience
     current_group = None
 
-    in_education = False
+    in_education  = False
+    in_experience = False
+    work_idx      = 0
 
     for line in md_text.strip().split('\n'):
         line = line.rstrip()
@@ -92,7 +102,9 @@ def parse_md(md_text):
         elif line.startswith('## '):
             sec = line[3:].strip()
             in_military   = False
+            in_work       = False
             in_education  = sec.lower() == 'education'
+            in_experience = sec.lower() == 'experience'
             current_group = f'sec_{sec}'
             sections.append(dict(type='section', text=sec,
                 weight=10, group=current_group, removable=False))
@@ -108,11 +120,21 @@ def parse_md(md_text):
                     weight=6, group=edu_group, removable=False))
             elif is_mil:
                 in_military   = True
+                in_work       = False
                 current_group = 'military'
                 sections.append(dict(type='entry_header', text=entry,
                     weight=4, group='military', removable=False))
+            elif in_experience:
+                # Non-military job under ## Experience — its own tier, never a project
+                in_military   = False
+                in_work       = True
+                work_idx     += 1
+                current_group = f'work_{work_idx}'
+                sections.append(dict(type='entry_header', text=entry,
+                    weight=6, group=current_group, removable=False))
             else:
                 in_military  = False
+                in_work      = False
                 project_idx += 1
                 current_group = f'proj_{project_idx}'
                 if project_idx == 1:
@@ -134,6 +156,9 @@ def parse_md(md_text):
             elif in_military:
                 sections.append(dict(type='entry_meta', text=line.strip(),
                     weight=4, group='military', removable=False))
+            elif in_work:
+                sections.append(dict(type='entry_meta', text=line.strip(),
+                    weight=6, group=current_group, removable=False))
             else:
                 if project_idx == 1:
                     meta_w = 8
@@ -155,6 +180,10 @@ def parse_md(md_text):
                 # Military bullets removable only after project 3+ content is gone
                 sections.append(dict(type='bullet', text=text,
                     weight=3, group='military', removable=True))
+            elif in_work:
+                # Work bullets go after project 3 / military bullets, before project 2's
+                sections.append(dict(type='bullet', text=text,
+                    weight=4, group=current_group, removable=True))
             elif current_group and current_group.startswith('proj_'):
                 if project_idx == 1:
                     bul_w = 7

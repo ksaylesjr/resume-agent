@@ -101,3 +101,43 @@ def test_agent_notes_and_blockquotes_never_reach_the_pdf():
 def test_master_resume_banner_is_stripped():
     md = "# DO NOT SUBMIT THIS FILE DIRECTLY.\n# Jane Q. Public\n555-0100 | j@e.com\n"
     assert not any('DO NOT SUBMIT' in s['text'] for s in parse_md(md))
+
+
+def test_work_experience_entry_is_not_counted_as_a_project(sample_resume):
+    """
+    A non-military job under ## Experience gets its own 'work_' group. Before this
+    tier existed, any ### after the projects became "project 5" — weight 1, and the
+    first thing deleted when the page ran long.
+    """
+    sections = parse_md(sample_resume)
+    work = find(sections, group='work_1')
+    assert work, "the job under ## Experience should land in group 'work_1'"
+    assert not find(sections, group='proj_5'), "a job must never be numbered as a project"
+    assert {s['type'] for s in work} == {'entry_header', 'entry_meta', 'bullet'}
+
+
+def test_work_experience_header_and_meta_are_protected(sample_resume):
+    work = find(parse_md(sample_resume), group='work_1')
+    assert work, "expected a 'work_1' group"
+    for s in work:
+        if s['type'] in ('entry_header', 'entry_meta'):
+            assert s['removable'] is False
+            assert s['weight'] == 6
+
+
+def test_work_bullets_trim_after_military_and_before_project_two(sample_resume):
+    sections = parse_md(sample_resume)
+    work_bullets = find(sections, group='work_1', type='bullet')
+    mil_bullets = find(sections, group='military', type='bullet')
+    p2_bullets = find(sections, group='proj_2', type='bullet')
+    assert work_bullets and mil_bullets and p2_bullets
+    assert all(w['weight'] > m['weight'] for w in work_bullets for m in mil_bullets)
+    assert all(w['weight'] < p['weight'] for w in work_bullets for p in p2_bullets)
+
+
+def test_military_entry_after_a_job_still_lands_in_military_group(sample_resume):
+    """Experience ordering must not matter: the Marine Corps entry stays 'military'."""
+    sections = parse_md(sample_resume)
+    mil = find(sections, group='military')
+    assert any(s['type'] == 'entry_header' for s in mil)
+    assert not any('Marine' in s['text'] for s in find(sections, group='work_1'))

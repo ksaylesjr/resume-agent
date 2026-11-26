@@ -48,6 +48,11 @@ Relevant Coursework: Database Systems, Operating Systems
 
 ## Experience
 
+### Example Training Co - Software Developer
+**Full-Time** | Aug. 2026 - Present | Plano, TX
+- Built REST API services in a 12-person team
+- Added pull-request build checks
+
 ### United States Marine Corps - Military Police Officer
 **Active Duty** | July 2018 - July 2022 | Somewhere
 - Led a team and maintained 99%+ uptime
@@ -89,7 +94,13 @@ def overlong_resume():
         projects += "\n"
     tail = (
         "## Experience\n\n"
-        "### United States Marine Corps - Military Police Officer\n"
+        "### Example Training Co - Software Developer\n"
+        "**Full-Time** | Aug. 2026 - Present | Plano, TX\n"
+        + "".join(
+            f"- Work bullet {i} describing software work at enough length to wrap\n"
+            for i in range(5)
+        )
+        + "\n### United States Marine Corps - Military Police Officer\n"
         "**Active Duty** | July 2018 - July 2022 | Somewhere\n"
         + "".join(
             f"- Military bullet {i} describing responsibilities at some length\n"
